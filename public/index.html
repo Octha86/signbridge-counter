@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignBridge Counter — ASL to Text for Public Service Desks</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>🤟 SignBridge Counter</h1>
+  <p>Sign in ASL. The service desk reads it as text. Powered by Sign-Speak IRIS 5.</p>
+  <p id="health" role="status">Checking API…</p>
+</header>
+<main>
+  <section aria-label="Signing area">
+    <video id="preview" controls playsinline muted></video>
+    <div class="row">
+      <button id="camBtn">📷 Use camera</button>
+      <button id="recBtn" disabled>● Record signing</button>
+      <label class="fileBtn">📁 Upload clip<input id="file" type="file" accept="video/*" hidden></label>
+    </div>
+    <div class="row">
+      <label>Context hint (optional) <input id="hint" placeholder="e.g. visitor asking about an ID card"></label>
+      <button id="sendBtn" disabled>Translate signing →</button>
+    </div>
+    <p class="tip">Tips from Sign-Speak: conversational ASL at normal speed, landscape framing, upper body visible, 1–2 sentences per clip.</p>
+  </section>
+  <section aria-label="Translation for staff">
+    <h2>For the officer</h2>
+    <div id="transcript" aria-live="polite">Your translation will appear here in large text.</div>
+    <div id="regions"></div>
+    <div class="row">
+      <button id="speakBtn" disabled>🔊 Read aloud</button>
+      <button id="copyBtn" disabled>Copy</button>
+    </div>
+    <h3>Quick replies (tap to show the visitor)</h3>
+    <div id="replies" class="row wrap"></div>
+    <div id="replyDisplay" aria-live="polite"></div>
+    <h3>Conversation log</h3>
+    <ol id="log"></ol>
+  </section>
+</main>
+<footer>Prototype for the Sign-Speak IRIS 5 Hackathon. Test clip: Pexels ASL video (Pexels License). No video is stored by this app.</footer>
+<script src="app.js"></script>
+</body>
+</html>

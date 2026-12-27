@@ -9,6 +9,19 @@ const root = fileURLToPath(new URL('./public/', import.meta.url));
 const PORT = process.env.PORT || 4173;
 const API_KEY = process.env.SIGN_SPEAK_API_KEY || '';
 const MODEL = process.env.SIGN_SPEAK_MODEL || 'iris.5.view';
+const requestLog = new Map();
+let dailyCount = 0;
+let dailyReset = Date.now() + 86400000;
+function rateLimited(req) {
+  const now = Date.now();
+  if (now > dailyReset) { dailyCount = 0; dailyReset = now + 86400000; }
+  if (dailyCount >= 30) return true;
+  const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress || 'unknown';
+  const recent = (requestLog.get(ip) || []).filter(t => now - t < 3600000);
+  if (recent.length >= 5) return true;
+  recent.push(now); requestLog.set(ip, recent); dailyCount++;
+  return false;
+}
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp4': 'video/mp4', '.webm': 'video/webm' };
 
 function json(res, code, obj) {
@@ -40,9 +53,10 @@ export function normalizePrediction(data) {
 }
 
 async function recognize(req, res) {
+  if (rateLimited(req)) return json(res, 429, { error: 'Demo limit reached. Please try again later.' });
   if (!API_KEY) return json(res, 503, { error: 'SIGN_SPEAK_API_KEY is not configured on the server.' });
   let body = '';
-  for await (const chunk of req) { body += chunk; if (body.length > 90_000_000) return json(res, 413, { error: 'Video too large (max ~60 MB).' }); }
+  for await (const chunk of req) { body += chunk; if (body.length > 34_000_000) return json(res, 413, { error: 'Video too large (max about 25 MB).' }); }
   let payload;
   try { payload = JSON.parse(body); } catch { return json(res, 400, { error: 'Invalid JSON.' }); }
   if (!payload.videoBase64) return json(res, 400, { error: 'videoBase64 is empty.' });

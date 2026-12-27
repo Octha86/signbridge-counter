@@ -61,3 +61,8 @@ public/
 - One-tap quick replies, no typing under pressure
 - `aria-live` regions for translation and replies
 - No video stored by the app
+
+## Backend verification
+Sanitized live-test evidence, including endpoint, job lifecycle, result, confidence, and usage, is recorded in [VERIFICATION.md](VERIFICATION.md). No API key is included.
+
+

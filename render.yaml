@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: signbridge-counter
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: SIGN_SPEAK_API_KEY
+        sync: false
+      - key: SIGN_SPEAK_MODEL
+        value: iris.5.view

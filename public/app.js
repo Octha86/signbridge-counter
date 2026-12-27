@@ -39,13 +39,25 @@ $('sendBtn').onclick = async () => {
   $('sendBtn').disabled = true;
   $('transcript').textContent = 'Translating with IRIS 5…';
   try {
+    const started = Date.now();
     const videoBase64 = await toBase64(blob);
     const r = await fetch('/api/recognize', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ videoBase64, mimeType: blob.type || 'video/mp4' }),
     });
-    const data = await r.json();
+    let data = await r.json();
     if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+    if (data.jobId) {
+      const deadline = Date.now() + 300000;
+      while (data.status !== 'completed') {
+        if (Date.now() > deadline) throw new Error('Timed out waiting for the result.');
+        await new Promise(resolve => setTimeout(resolve, 5000));
+        const pr = await fetch(`/api/result?id=${encodeURIComponent(data.jobId)}`);
+        data = await pr.json();
+        if (!pr.ok) throw new Error(data.error || ('HTTP ' + pr.status));
+      }
+    }
+    data.elapsedMs = Date.now()-started;
     $('transcript').textContent = data.transcript || '(no signing recognized — try normal-speed conversational ASL, upper body in frame)';
     $('regions').innerHTML = data.regions.map(x =>
       `<p class="region">${x.start != null ? `[${x.start.toFixed(1)}–${x.end?.toFixed(1)}s] ` : ''}${x.text}${x.confidence != null ? ` · confidence ${(x.confidence * 100).toFixed(0)}%` : ''}</p>`).join('')
